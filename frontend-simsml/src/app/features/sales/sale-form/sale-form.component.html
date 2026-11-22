@@ -134,9 +134,10 @@
                 <p-select
                     id="inventory"
                     formControlName="inventory"
-                    [options]="inventoryProductsOptions"
+                    [options]="rowOptions[rowIndex] || inventoryProductsOptions"
                     optionLabel="displayLabel"
                     optionValue="inventoryId"
+                    optionDisabled="disabled"
                     appendTo="body"
                     [filter]="true"
                     (onChange)="handleInventoryChange($event.value, rowIndex)"
@@ -246,6 +247,7 @@
 
 <div class="actions full">
     <p-button
+        [loading]="isLoading"
         (click)="save()"
         label="Guardar"
     />

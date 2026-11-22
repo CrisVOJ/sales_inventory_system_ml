@@ -255,7 +255,7 @@ export class SalesPage {
         }
     }
 
-    onSubmitForm(payload: Partial<Sale>) {
+    onSubmitForm(payload: any) {
         const req$ = this.editing?.saleId
             ? this.sales.update({ ...payload, saleId: this.editing.saleId })
             : this.sales.create(payload);
