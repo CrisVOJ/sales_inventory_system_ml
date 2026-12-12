@@ -15,6 +15,7 @@ INSERT INTO role_permissions (permission_id, role_id) VALUES
 ON CONFLICT DO NOTHING;
 
 -- USERS (usa PK user_id o UNIQUE en username)
+-- DEFAULT PASSWORD: Abc123**
 INSERT INTO users (account_no_expired, account_no_locked, credential_no_expired, is_enabled,
                    user_id, address, email, identity_document, maternal_surname, "name",
                    "password", paternal_surname, phone, username)
@@ -35,7 +36,7 @@ INSERT INTO units (name, active) VALUES
 ON CONFLICT (name) DO NOTHING;
 
 -- LOCATIONS
-INSERT INTO "db-simsml".public.locations (location_id, code, name, active) VALUES
+INSERT INTO locations (location_id, code, name, active) VALUES
                                                (1, 'A-B-1','Edificio A, Piso B, Estante 1',true),
                                                (2, 'A-B-2','Edificio A, Piso B, Estante 2',true),
                                                (3, 'A-B-3','Edificio A, Piso B, Estante 3',true)
@@ -58,15 +59,20 @@ ON CONFLICT (name) DO NOTHING;
 
 -- Indice parcial para predicciones activas
 CREATE UNIQUE INDEX IF NOT EXISTS ux_predictions_unique_active
-ON "db-simsml".public.predictions (inventory_inventory_id, target_month)
+ON predictions (inventory_inventory_id, target_month)
 WHERE active = true;
 
 -- Indice parcial para ubicaciones activas
 CREATE UNIQUE INDEX IF NOT EXISTS ux_locations_code_active
-ON "db-simsml".public.locations (code)
+ON locations (code)
 WHERE active = true;
 
 -- Indice parcial para categorias activas
 CREATE UNIQUE INDEX IF NOT EXISTS ux_categories_name_active
-ON "db-simsml".public.categories (name)
+ON categories (name)
 WHERE active = true;
+
+SELECT setval(pg_get_serial_sequence('permissions', 'permission_id'), COALESCE((SELECT MAX(permission_id) FROM permissions), 1));
+SELECT setval(pg_get_serial_sequence('roles', 'role_id'), COALESCE((SELECT MAX(role_id) FROM roles), 1));
+SELECT setval(pg_get_serial_sequence('users', 'user_id'), COALESCE((SELECT MAX(user_id) FROM users), 1));
+SELECT setval(pg_get_serial_sequence('locations', 'location_id'), COALESCE((SELECT MAX(location_id) FROM locations), 1));

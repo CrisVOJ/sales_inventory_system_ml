@@ -3,6 +3,10 @@ from src.predictors.demand import predict_demand
 from src.predictors.demand_rnn import predict_demand_rnn
 app = FastAPI()
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
 @app.post("/predict/demand")
 def api_predict_demand(data: dict):
     try:
