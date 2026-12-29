@@ -1,105 +1,123 @@
+[English](README.md) | [Español](README.es.md)
 # sales_inventory_system_ml
 
 **Sales and Inventory Management System using Machine Learning**
 
-Sistema de Gestión de Ventas e Inventarios que integra modelos de predicción de demanda mediante Machine Learning.
+Sales and inventory management system developed for **Pernogama SRL** (thesis project), integrating demand forecasting via Machine Learning with a multi-service architecture orchestrated in Docker.
 
-## Arquitectura del Proyecto
+---
 
-El sistema está compuesto por cuatro servicios orquestados con Docker Compose:
+## Key Features
+- **Sales and inventory management:** stock control, movements, and real-time metrics tracking.
+- **ML demand forecasting:** microservice built with Python/FastAPI.
+- **Security and notifications:** JWT-based authentication and transactional email delivery via SMTP (e.g., Brevo).
+- **Reproducible environment:** unified deployment for development (with hot reload) and production using Docker Compose.
 
-| Servicio | Tecnología | Puerto | Directorio |
+## Tech Stack
+- **Frontend:** Angular 20, TypeScript, Nginx (production)
+- **Backend API:** Spring Boot (Java 21), Maven Wrapper (`./mvnw`)
+- **ML Service:** Python 3.11, FastAPI, Uvicorn
+- **Database:** PostgreSQL 16 (persistent volume `postgres_data`)
+- **Infrastructure & Tools:** Docker, Docker Compose (v2), Git, REST APIs, JWT
+
+## Project Architecture
+
+The system is composed of four services orchestrated with Docker Compose:
+
+| Service | Technology | Port | Directory |
 | --- | --- | --- | --- |
-| **Frontend Web** | Angular 20 / Nginx (prod) | `4200` | `/frontend-simsml` |
+| **Web Frontend** | Angular 20 / Nginx (prod) | `4200` | `/frontend-simsml` |
 | **Backend API** | Spring Boot (Java 21) | `8080` | `/backend-simsml` |
-| **Servicio ML** | Python 3.11 + FastAPI (Uvicorn) | `8000` | `/ml-simsml` |
-| **Base de Datos** | PostgreSQL 16 | `5432` | Volumen `postgres_data` |
+| **ML Service** | Python 3.11 + FastAPI (Uvicorn) | `8000` | `/ml-simsml` |
+| **Database** | PostgreSQL 16 | `5432` | `postgres_data` volume |
 
-## Requisitos Previos
+# Getting Started
 
-Solo necesitas tener instalado:
+## Prerequisites
 
-- **Docker** y **Docker Compose** (v2)
+You only need to have installed:
 
-> No es necesario instalar Java, Node.js, Maven ni Python localmente, ya que todo se construye y ejecuta dentro de contenedores.
+- **Docker** and **Docker Compose** (v2)
 
-## Configuración Inicial
+> You do not need to install Java, Node.js, Maven, or Python locally, as everything is built and runs inside containers.
 
-Antes de levantar el proyecto por primera vez, crea el archivo `.env` en la raíz a partir de `.env.example`:
+## Initial Configuration
+
+Before starting the project for the first time, create the `.env` file at the root from `.env.example`:
 
 ```bash
 cp .env.example .env
 ```
 
-Edita `.env` con tus valores:
+Edit `.env` with your values:
 
-- **Base de datos:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-- **Correo SMTP (Brevo u otro servicio):** `BREVO_SMTP_USER`, `BREVO_SMTP_PASSWORD`, `FROM`
-- **Seguridad JWT:** `JWT_PRIVATE_KEY`
+- **Database:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
+- **SMTP Email (Brevo or another provider):** `BREVO_SMTP_USER`, `BREVO_SMTP_PASSWORD`, `FROM`
+- **JWT Security:** `JWT_PRIVATE_KEY`
 
-> El archivo `.env` está ignorado por Git para proteger tus credenciales.
+> The `.env` file is ignored by Git to protect your credentials.
 
-## Ejecución del Proyecto
+## Running the Project
 
-### Modo Desarrollo (con *hot reload*)
+### Development Mode (with *hot reload*)
 
-Combina `docker-compose.yml` con `docker-compose.dev.yml` para montar el código fuente local y recargar automáticamente cada servicio al detectar cambios:
+Combines `docker-compose.yml` with `docker-compose.dev.yml` to mount the local source code and automatically reload each service when changes are detected:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
-> Solo debe usar el comando la primera vez que ejcuta el proyecto o en caso de haber hecho cambios de dependencias en package.json, pom.xml o requirements.txt caso contrario el proyecto puede ejecutarse sin '--build'. 
+> Use `--build` only on the first run or when changing dependencies (`package.json`, `pom.xml`, `requirements.txt`). On subsequent runs, you can omit it.
 
-En este modo:
-- **Frontend:** corre con `ng serve` (`--poll 2000`) en `http://localhost:4200`.
-- **Backend:** corre con `./mvnw spring-boot:run` y recompila automáticamente cuando cambia `backend-simsml/src`.
-- **Servicio ML:** corre con `uvicorn --reload` observando cambios en `ml-simsml/src`.
+In this mode:
+- **Frontend:** runs with `ng serve` (`--poll 2000`) at `http://localhost:4200`.
+- **Backend:** runs with `./mvnw spring-boot:run` and automatically recompiles when `backend-simsml/src` changes.
+- **ML Service:** runs with `uvicorn --reload`, watching for changes in `ml-simsml/src`.
 
-Para eliminar los servicios de desarrollo:
+To stop the development services:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 ```
 
-### Modo Producción
+### Production Mode
 
-Usa únicamente `docker-compose.yml`, que compila los artefactos optimizados (Angular servido con Nginx, Spring Boot empaquetado en JAR y FastAPI con Uvicorn):
+Uses only `docker-compose.yml`, which builds the optimized artifacts (Angular served with Nginx, Spring Boot packaged as a JAR, and FastAPI with Uvicorn):
 
 ```bash
 docker compose up --build -d
 ```
 
-Para eliminar los servicios:
+To stop the services:
 
 ```bash
 docker compose down
 ```
 
-## Puntos de Acceso
+## Access Points
 
-Una vez levantados los contenedores (tanto en desarrollo como en producción):
+Once the containers are running (in both development and production):
 
-- **Aplicación Web:** `http://localhost:4200`
+- **Web Application:** `http://localhost:4200`
 - **Backend API:** `http://localhost:8080`
-- **Servicio ML (FastAPI):** `http://localhost:8000` (healthcheck en `/health` y documentación en `/docs`)
+- **ML Service (FastAPI):** `http://localhost:8000` (health check at `/health` and docs at `/docs`)
 - **PostgreSQL:** `localhost:5432`
 
-## Comandos Útiles
+## Useful Commands
 
-- **Ver logs en tiempo real:**
+- **View real-time logs:**
   ```bash
   docker compose logs -f
   ```
-- **Ver logs de un servicio específico** (`frontend`, `backend`, `ml` o `db`):
+- **View logs for a specific service** (`frontend`, `backend`, `ml`, or `db`):
   ```bash
   docker compose logs -f backend
   ```
-- **Reconstruir un solo servicio sin afectar a los demás** (ejemplo en desarrollo):
+- **Rebuild a single service without affecting the others** (development example):
   ```bash
   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d backend
   ```
-- **Detener y eliminar también el volumen de la base de datos** (borra los datos almacenados):
+- **Stop and also remove the database volume** (deletes stored data):
   ```bash
   docker compose down -v
   ```
