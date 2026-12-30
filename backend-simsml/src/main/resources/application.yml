@@ -7,9 +7,9 @@ spring:
   config:
     import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:5432/db-simsml
-    username: postgres
-    password: postgres
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/db-simsml}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -23,10 +23,10 @@ spring:
       data-locations: classpath:init.sql
       mode: always
   mail:
-    host: smtp-relay.brevo.com
-    port: 587
-    username: ${BREVO_SMTP_USER}
-    password: ${BREVO_SMTP_PASSWORD}
+    host: ${MAIL_HOST:smtp-relay.brevo.com}
+    port: ${MAIL_PORT:587}
+    username: ${BREVO_SMTP_USER:}
+    password: ${BREVO_SMTP_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -39,13 +39,16 @@ spring:
 
 app:
   mail:
-    from: ${FROM}
+    from: ${FROM:no-reply@simsml.com}
   frontend:
-    base-url: http://localhost:4200
+    base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
+    allowed-origins: ${FRONTEND_ALLOWED_ORIGINS:http://localhost:4200}
+  ml:
+    base-url: ${ML_BASE_URL:http://localhost:8000}
 
 security:
   jwt:
     key:
-      private: 709e5f4de55e726a13a89d1cc875ca90f23464610aec6f0efb716b997fffcb91
+      private: ${JWT_PRIVATE_KEY:709e5f4de55e726a13a89d1cc875ca90f23464610aec6f0efb716b997fffcb91}
     user:
-      generator: AUTH0JWT-SIMSML-BACKEND
+      generator: ${JWT_GENERATOR:AUTH0JWT-SIMSML-BACKEND}

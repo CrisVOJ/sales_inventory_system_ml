@@ -1,110 +1,123 @@
+[English](README.md) | [Español](README.es.md)
 # sales_inventory_system_ml
-Sales and Inventory Management System using Machine Learning
 
-Sistema de Gestión de Ventas e Inventarios que integra modelos de predicción mediante Machine Learning.
+**Sales and Inventory Management System using Machine Learning**
 
-El proyecto está compuesto por tres módulos principales:
+Sales and inventory management system developed for **Pernogama SRL** (thesis project), integrating demand forecasting via Machine Learning with a multi-service architecture orchestrated in Docker.
 
-* Backend API -- Spring Boot + PostgreSQL
-* Frontend Web -- Angular
-* Servicio ML --- Python
+---
 
-## Requisitos Previos
-Para ejecutra el proyecto debe tener instalados:
+## Key Features
+- **Sales and inventory management:** stock control, movements, and real-time metrics tracking.
+- **ML demand forecasting:** microservice built with Python/FastAPI.
+- **Security and notifications:** JWT-based authentication and transactional email delivery via SMTP (e.g., Brevo).
+- **Reproducible environment:** unified deployment for development (with hot reload) and production using Docker Compose.
 
-1. Docker
+## Tech Stack
+- **Frontend:** Angular 20, TypeScript, Nginx (production)
+- **Backend API:** Spring Boot (Java 21), Maven Wrapper (`./mvnw`)
+- **ML Service:** Python 3.11, FastAPI, Uvicorn
+- **Database:** PostgreSQL 16 (persistent volume `postgres_data`)
+- **Infrastructure & Tools:** Docker, Docker Compose (v2), Git, REST APIs, JWT
 
-2. Java 21+
+## Project Architecture
 
-3. Node.js 22+ y Angular CLI
+The system is composed of four services orchestrated with Docker Compose:
 
-4. Python 3.10+
+| Service | Technology | Port | Directory |
+| --- | --- | --- | --- |
+| **Web Frontend** | Angular 20 / Nginx (prod) | `4200` | `/frontend-simsml` |
+| **Backend API** | Spring Boot (Java 21) | `8080` | `/backend-simsml` |
+| **ML Service** | Python 3.11 + FastAPI (Uvicorn) | `8000` | `/ml-simsml` |
+| **Database** | PostgreSQL 16 | `5432` | `postgres_data` volume |
 
-## Ejecución del Proyecto
-A continuación se detalla cómo levantar cada módulo del sistema.
+# Getting Started
 
-### 1. Backend -- Srping Boot + PostgreSQL (Docker)
-Ubicación recomendada: ```/backend-simsml```
+## Prerequisites
 
-1.1. Levantar PostgreSQL con Docker
+You only need to have installed:
 
-```
-docker run --name simsml-container -e POSTGRES_DB=db-simsml -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
-```
+- **Docker** and **Docker Compose** (v2)
 
-Nota: En caso de haber cambiado las propiedades del comando anterior, se deben configurar las propiedad del application.yml
+> You do not need to install Java, Node.js, Maven, or Python locally, as everything is built and runs inside containers.
 
-1.2. Configuración de Variables de Entorno (para correos)
+## Initial Configuration
 
-Aunque el proyecto usa **Brevo** para enviar correos, es posible usar cualquier otro servicio.
+Before starting the project for the first time, create the `.env` file at the root from `.env.example`:
 
-Las variables de entorno necesarias para el correo son:
-
-- Usuario: Correo del servicio que usa o uno personal
-- Contraseña: Clave de acceso generada
-- Remitente: Correo que enviara los correos
-
-Estas variables se encuentran en .env.example, pero para que las variables sean reconocidas por la aplicación debe crear el archivo .env con las varables de .env.example. Este archivo es ignorado por Git para proteger las credenciales.
-
-1.3. Ejecutar el Backend Spring Boot
-
-Para ejecutar el backend puede hacerlo ingresando desde el editor IntelliJ Idea o mediante una terminal ejecutando:
-```
-mvn BackendSimsmlApplication:run
-```
-Nota: Para ejecutarlo mediante el comando debe tener maven instalado.
-
-### 2. Frontend Angular
-Ubicación recomendada: ```/frontend-simsml```
-
-2.1. Instalar dependencias
-```
-npm i
-```
-2.2. Levantar el servidor de desarrollo
-```
-ng serve -o
-```
-Por defecto abrirá ```http://localhost:4200```
-### 3. Servicio de Machine Learning - Python
-Ubicación recomendada ```/ml-simsml```
-
-3.1. Crear entorno virtual
-
-Crear venv
-```
-python -m venv venv
-```
-Activar
-```
-./venv/Scripts/activate
+```bash
+cp .env.example .env
 ```
 
-3.2. Instalar dependencias
-```
-pip install -r requirements.txt
+Edit `.env` with your values:
+
+- **Database:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
+- **SMTP Email (Brevo or another provider):** `BREVO_SMTP_USER`, `BREVO_SMTP_PASSWORD`, `FROM`
+- **JWT Security:** `JWT_PRIVATE_KEY`
+
+> The `.env` file is ignored by Git to protect your credentials.
+
+## Running the Project
+
+### Development Mode (with *hot reload*)
+
+Combines `docker-compose.yml` with `docker-compose.dev.yml` to mount the local source code and automatically reload each service when changes are detected:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
-3.3. Ejecutar el servicio ML
-```
-uvicorn src.api:app --reload
-```
-Por defecto abrirá ```http://localhost:8000```
+> Use `--build` only on the first run or when changing dependencies (`package.json`, `pom.xml`, `requirements.txt`). On subsequent runs, you can omit it.
 
-## Flujo de Ejecución completo
-1. Levantar Base de Datos
+In this mode:
+- **Frontend:** runs with `ng serve` (`--poll 2000`) at `http://localhost:4200`.
+- **Backend:** runs with `./mvnw spring-boot:run` and automatically recompiles when `backend-simsml/src` changes.
+- **ML Service:** runs with `uvicorn --reload`, watching for changes in `ml-simsml/src`.
+
+To stop the development services:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 ```
-docker run --name simsml-container -e POSTGRES_DB=db-simsml -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
+
+### Production Mode
+
+Uses only `docker-compose.yml`, which builds the optimized artifacts (Angular served with Nginx, Spring Boot packaged as a JAR, and FastAPI with Uvicorn):
+
+```bash
+docker compose up --build -d
 ```
-2. Ejecutar Bakcend Spring Boot
+
+To stop the services:
+
+```bash
+docker compose down
 ```
-mvn BackendSimsmlApplication:run
-```
-3. Ejecutar Servicio ML
-```
-uvicorn src.api:app --reload
-```
-4. Levantar Angular
-```
-ng serve -o
-```
+
+## Access Points
+
+Once the containers are running (in both development and production):
+
+- **Web Application:** `http://localhost:4200`
+- **Backend API:** `http://localhost:8080`
+- **ML Service (FastAPI):** `http://localhost:8000` (health check at `/health` and docs at `/docs`)
+- **PostgreSQL:** `localhost:5432`
+
+## Useful Commands
+
+- **View real-time logs:**
+  ```bash
+  docker compose logs -f
+  ```
+- **View logs for a specific service** (`frontend`, `backend`, `ml`, or `db`):
+  ```bash
+  docker compose logs -f backend
+  ```
+- **Rebuild a single service without affecting the others** (development example):
+  ```bash
+  docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d backend
+  ```
+- **Stop and also remove the database volume** (deletes stored data):
+  ```bash
+  docker compose down -v
+  ```

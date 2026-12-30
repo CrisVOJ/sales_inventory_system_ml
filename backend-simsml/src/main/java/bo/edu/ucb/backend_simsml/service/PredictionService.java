@@ -10,6 +10,7 @@ import bo.edu.ucb.backend_simsml.repository.InventoryRepository;
 import bo.edu.ucb.backend_simsml.repository.PredictionRepository;
 import bo.edu.ucb.backend_simsml.repository.SaleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,8 +25,11 @@ public class PredictionService {
 
     private final WebClient webClient;
 
-    public PredictionService(WebClient.Builder builder) {
-        this.webClient = builder.baseUrl("http://localhost:8000").build();
+    public PredictionService(
+        WebClient.Builder builder,
+        @Value("${app.ml.base-url:http://localhost:8000}") String mlBaseUrl
+        ) {
+        this.webClient = builder.baseUrl(mlBaseUrl).build();
     }
 
     @Autowired
